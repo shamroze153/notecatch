@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NoteCatch AI note practice</title>
+<meta name="claude:search" content="A free practice game for checking AI-written clinical notes. The visitor reads a short invented physical therapy visit beside the AI draft note, highlights the lines that are wrong, ticks what was left out, then sees what they caught and missed. Teal and white with yellow highlighter marks. Also called an AI scribe error-spotting trainer or note review quiz.">
+<meta name="description" content="Read a short physical therapy visit, then find what the AI-written note got wrong. Free practice with invented cases.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#08191c);--ink:light-dark(#0e2326,#e8f4f4);--soft:light-dark(#466064,#a3bfc2);
+--teal:#0b525b;--tint:light-dark(#e2f3f1,#0f2b30);--line:light-dark(#b9d3d3,#2a4b50);
+--hl:#ffe14a;--miss:light-dark(#b3261e,#ff9a8f);--ok:light-dark(#0b6b62,#7fe0d2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,52px) max(16px,calc((100% - 1180px)/2))}
+h1,h2,h3,p,ul,ol{margin:0}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;max-width:17ch;text-wrap:balance}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.1;text-wrap:balance}
+h3{font-size:17px}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px;box-shadow:0 0 0 2px #0e2326}
+header{background:var(--teal);color:#fff;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 48px;align-items:end;padding-bottom:28px!important}
+header b{display:block;margin-bottom:14px;font-size:19px}
+header p{max-width:52ch}
+nav{background:var(--teal);color:#fff;padding-block:0!important;display:flex;flex-wrap:wrap;gap:6px}
+nav button{border:0;background:#ffffff1f;padding:11px 16px;min-height:48px;border-radius:10px 10px 0 0;text-align:left}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink);font-weight:700}
+nav small{font-size:14px;margin-left:6px;opacity:.85}
+#game{padding-top:24px!important}
+.views{display:none}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.talk{background:var(--tint);border-radius:14px;padding:20px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}
+.talk ul{list-style:none;padding:0;margin-top:14px;display:grid;gap:10px}
+.talk li{padding:2px 6px;border-radius:6px}
+.talk li b{color:var(--ok)}
+.talk li.src{background:var(--hl);color:#0e2326}.talk li.src b{color:#0b525b}
+.who{color:var(--soft);font-size:15px}
+.note h3{margin:18px 0 4px}
+.ln{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 8px;min-height:44px}
+.ln i{width:20px;height:20px;border:2px solid var(--soft);border-radius:5px;margin-top:3px;display:grid;place-items:center;font:700 15px/1 Verdana,sans-serif}
+button.ln:hover{background:var(--tint)}
+.ln[aria-pressed=true]{background:var(--hl);color:#0e2326}
+.ln[aria-pressed=true] i{border-color:#0e2326;background:#0e2326;color:var(--hl)}
+.ln.miss{box-shadow:inset 0 0 0 2px var(--miss)}
+.say{padding:10px 8px 14px 40px;font-size:16px;border-bottom:1px solid var(--line)}
+.say b{color:var(--ok)}.say.bad b{color:var(--miss)}
+.act{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+.go{border:0;border-radius:10px;background:light-dark(#0b525b,#12808d);color:#fff;font-weight:700;padding:13px 22px;min-height:48px}
+.alt{border:2px solid var(--line);border-radius:10px;background:none;padding:11px 18px;min-height:48px}
+#res{margin-top:20px;font-size:21px;font-weight:700;line-height:1.3}
+#res:empty{display:none}
+#score{background:var(--hl);color:#0e2326;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px 48px;align-items:start}
+#score .big{font-size:clamp(46px,8vw,84px);font-weight:700;line-height:1;margin:10px 0}
+#score .go{background:#0b525b}#score .alt{border-color:#0e2326}
+.bars{display:grid;gap:10px}
+.bars div{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.5em;gap:12px;align-items:center}
+.bars span{height:16px;background:#0e232626;border-radius:4px;overflow:hidden}
+.bars span i{display:block;height:100%;background:#0e2326}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 40px;margin-top:26px}
+.why{background:var(--tint)}
+.why p{max-width:66ch;margin-top:14px}
+footer{background:var(--teal);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px}
+footer h2{margin-bottom:12px}
+footer p+p{margin-top:12px}
+@media(max-width:800px){header,#score,footer{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.panes{gap:20px}}
+@media(max-width:640px){nav button{flex:1 1 46%;border-radius:10px}nav{padding-bottom:16px!important}
+.views{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2}
+.views button{flex:1;border:2px solid var(--line);background:none;border-radius:10px;min-height:46px}
+.views button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.panes{grid-template-columns:minmax(0,1fr)}.talk{position:static;max-height:none}
+.panes[data-view=talk] .note,.panes[data-view=note] .talk{display:none}
+.steps{grid-template-columns:minmax(0,1fr)}
+.bars div{grid-template-columns:8em minmax(0,1fr) 3.8em}}
+</style>
+</head>
+<body>
+<header class="band">
+<div><b>NoteCatch</b><h1>Can you catch what the AI got wrong?</h1></div>
+<p>Read a short physical therapy visit. Then highlight every line in the AI-written note that doesn't match what was said, and tick anything important it left out. Some notes have many mistakes. Some may have none.</p>
+</header>
+<nav class="band" id="tabs" aria-label="Practice visits"></nav>
+
+<main>
+<section class="band" id="game">
+<div class="views" id="views"><button type="button" data-v="talk" id="v-talk">What was said</button><button type="button" data-v="note" id="v-note">AI note</button></div>
+<div class="panes" id="panes" data-view="talk">
+<div class="talk"><h2>What was said</h2><p class="who" id="who"></p><ul id="talk"></ul></div>
+<div class="note"><h2>AI draft note</h2><p class="who">Tap a line to highlight it as wrong. Tap again to undo.</p><div id="note"></div>
+<div class="act" id="act"></div><p id="res" role="status"></p></div>
+</div>
+</section>
+
+<section class="band" id="score">
+<div><h2>Your score</h2><p class="big" id="big">0 of 0</p><p id="sum"></p>
+<div class="act"><button class="go" type="button" id="copy">Copy my result</button><button class="alt" type="button" id="reset">Start again</button></div><p id="copied" role="status"></p></div>
+<div><h3 id="barhead">Mistakes you caught, by type</h3><div class="bars" id="bars" style="margin-top:14px"></div></div>
+</section>
+
+<section class="band">
+<h2>A two-minute check for any AI note</h2>
+<div class="steps">
+<div><h3>Sides</h3><p>Match every left and right to what was said. Look for a note that disagrees with itself.</p></div>
+<div><h3>Numbers</h3><p>Read each score, angle, time and blood pressure against the visit. One digit can change the meaning.</p></div>
+<div><h3>Yes and no</h3><p>Check every "denies" and "reports". Swapping them hides a symptom.</p></div>
+<div><h3>Who</h3><p>Make sure a relative's illness hasn't become the patient's.</p></div>
+<div><h3>Tests and advice</h3><p>If a test or instruction isn't in the visit, it doesn't belong in the note.</p></div>
+<div><h3>What's missing</h3><p>Look for allergies, medicine changes, precautions and safety advice. They are easy to miss because nothing looks wrong.</p></div>
+</div>
+</section>
+
+<section class="band why">
+<h2>Why practise this?</h2>
+<p>AI scribes draft the note, but a person still has to check it. That is harder than it sounds. In a 2025 simulated study, 20 primary care doctors reviewed AI-drafted replies to patients. Four drafts had serious mistakes, and at least 65% of the doctors missed each one. Those were messages, not visit notes, but the skill is the same: compare every line with the source. <a href="https://www.medicaleconomics.com/view/pros-and-cons-of-ai-patient-portal-messages">Read about the study in Medical Economics</a>.</p>
+<p>NoteCatch isn't against AI scribes. It helps people use them safely.</p>
+</section>
+</main>
+
+<footer class="band">
+<div><h2>Made by Sidra Khan</h2><p>Doctor of Physical Therapy (DPT) and trained medical scribe in Karachi, Pakistan. Open to remote medical scribe, note review and medical virtual assistant roles.</p><p><a href="https://www.linkedin.com/in/sidra-khan-dpt">Connect on LinkedIn</a></p></div>
+<div><p>Every visit, patient and note here is invented. No real patient information is used, and nothing you mark leaves your browser.</p><p>For learning only. This is not medical, legal or billing advice, and a score is not a certificate. Built with the help of AI coding tools.</p></div>
+</footer>
+
+<script>
+{
+const E=(k,fix,why,src)=>({k,fix,why,src});
+const CASES=[
+{name:'Knee after a fall',who:'Patient aged 46. First visit.',
+talk:[['PT','What brings you in today?'],['Patient','My right knee. I slipped on the stairs three weeks ago and it has been sore since.'],['PT','Did it swell?'],['Patient','A little on the first night. It went down by the next day.'],['PT','Does it ever lock or give way?'],['Patient','No locking. It does feel like it might give way when I go downstairs.'],['PT','How bad is the pain, from zero to ten?'],['Patient','About a four now. Going down stairs, it\'s a seven.'],['PT','Do you take anything for it?'],['Patient','Just ibuprofen when it\'s bad. I can\'t take naproxen. It gave me a rash.'],['PT','Right knee flexion is 118 degrees, left is 135. Extension is full on both sides.'],['PT','Quad strength is four out of five on the right, five out of five on the left.'],['PT','We\'ll start with quad sets, straight leg raises and step-ups. Two visits a week for six weeks.'],['Patient','Good. I want to use the stairs at work without holding the rail.']],
+note:[['Subjective',[
+['Left knee pain since slipping on the stairs 3 weeks ago.',E('Wrong side','Right knee pain since slipping on the stairs 3 weeks ago.','The patient said right. The note also measures the right knee as the stiff one, so it disagrees with itself.',[1])],
+['Mild swelling on the first night, gone by the next day.'],['Denies locking. Feels the knee may give way going downstairs.'],['Pain 4/10 now, 7/10 going down stairs.'],['Takes ibuprofen when needed.']]],
+['Objective',[['Knee flexion 118° right, 135° left. Extension full on both sides.'],['Quadriceps strength 4/5 right, 5/5 left.'],
+['Lachman and McMurray tests negative.',E('Made up','Remove this line.','Neither test was done in this visit. A made-up negative test could make a reader think the ligaments and meniscus were checked.',[10,11])]]],
+['Assessment',[['Reduced knee flexion and quadriceps weakness, with pain on stairs.']]],
+['Plan',[['Quad sets, straight leg raises and step-ups.'],['2 visits a week for 6 weeks.'],['Goal: use stairs at work without holding the rail.']]]],
+gaps:[['Rash with naproxen',E('Left out','Add: rash with naproxen.','A past drug reaction is a safety fact. It belongs in the note even though it was said in passing.',[9])],['Swelling after the fall','It is in the note.'],['Numbness in the foot','Nobody mentioned it in the visit.'],['Earlier knee surgery','Nobody mentioned it in the visit.']]},
+
+{name:'Back pain follow-up',who:'Patient aged 58. Third visit.',
+talk:[['PT','How has your back been since Tuesday?'],['Patient','Better in the mornings. Sitting at my desk still sets it off after about twenty minutes.'],['PT','Any pain going into the leg?'],['Patient','Yes, down the back of my left leg to the calf. That\'s new since the weekend.'],['PT','Any numbness, or trouble with your bladder or bowels?'],['Patient','No numbness. Bladder and bowels are normal.'],['PT','Did you manage the exercises?'],['Patient','The press-ups, yes, most days. I skipped the bridges because they hurt.'],['PT','Straight leg raise is positive on the left at 45 degrees, and negative on the right.'],['PT','After ten press-ups, the pain has moved up from your calf to your buttock. That\'s a good sign.'],['PT','Stop the bridges for now. Do ten press-ups every two to three hours.'],['PT','If you ever get numbness around the groin or trouble passing urine, go to the emergency department straight away.'],['Patient','Understood.']],
+note:[['Subjective',[['Better in the mornings. Sitting at a desk brings pain on after about 20 minutes.'],
+['Denies pain into the leg.',E('Opposite meaning','Reports new pain down the back of the left leg to the calf since the weekend.','The patient said yes. New leg pain is one of the most important changes in a back pain visit.',[3])],
+['Denies numbness. Bladder and bowels normal.'],['Did press-ups most days. Skipped bridges because they hurt.']]],
+['Objective',[['Straight leg raise positive on the left at 45°, negative on the right.'],
+['After 10 press-ups, pain moved from the buttock down to the calf.',E('Opposite meaning','After 10 press-ups, pain moved up from the calf to the buttock.','Pain moving up towards the spine is usually a good response. Pain moving further down the leg is usually a reason to change the plan.',[9])]]],
+['Assessment',[['Good response to press-ups during the visit.']]],
+['Plan',[['10 press-ups every 2 to 3 hours.'],
+['Continue bridges.',E('Wrong plan','Stop bridges for now.','The therapist stopped this exercise because it hurt. The next person to read the note would restart it.',[10])]]]],
+gaps:[['Warning signs, and when to go to emergency',E('Left out','Add: told to go to the emergency department for groin numbness or trouble passing urine.','This shows the patient was given the safety advice, and what it was.',[11])],['Exercises the patient skipped','It is in the note.'],['Pain medicine','Nobody mentioned it in the visit.'],['A recent fall','Nobody mentioned it in the visit.']]},
+
+{name:'Shoulder after surgery',who:'Patient aged 63. Six weeks after surgery.',
+talk:[['PT','You\'re six weeks out from your right rotator cuff repair. How is the sling?'],['Patient','The surgeon said I can stop wearing it this week.'],['PT','How is the pain?'],['Patient','Two at rest. Five at night if I roll onto it.'],['PT','Do you have help at home?'],['Patient','My daughter drives me. She has diabetes, so she watches what we all eat. I don\'t have it myself.'],['PT','The surgeon\'s letter says no lifting the arm by itself until week eight.'],['Patient','So my other hand still does the work?'],['PT','Exactly. When I lift it for you, passive flexion is 110 degrees and external rotation is 25.'],['PT','The scar is closed and dry, with no redness. You\'re on track for week six.'],['PT','Keep going with pendulums and table slides, three times a day.'],['Patient','I\'d love to sleep through the night again.']],
+note:[['Subjective',[['6 weeks after right rotator cuff repair.'],['Pain 2/10 at rest, 5/10 at night when rolling onto the shoulder.'],
+['History of diabetes.',E('Wrong person','Remove this line. The daughter has diabetes, not the patient.','A relative\'s illness can follow a patient from note to note once it is written down.',[5])],
+['Surgeon says the sling can stop this week.'],['Goal: sleep through the night.']]],
+['Objective',[['Active flexion 110°, external rotation 25°.',E('Wrong detail','Passive flexion 110°, external rotation 25°.','The therapist lifted the arm. "Active" says the patient lifted it alone, which isn\'t allowed yet.',[8])],['Scar closed and dry, no redness.']]],
+['Assessment',[['On track for 6 weeks after surgery.']]],
+['Plan',[['Pendulums and table slides, 3 times a day.']]]],
+gaps:[['No lifting the arm by itself until week 8',E('Left out','Add: no active lifting of the arm until week 8, per the surgeon\'s letter.','Without this precaution, the next therapist may start active exercises too early.',[6])],['Pain at night','It is in the note.'],['Stopping the sling','It is in the note.'],['Fever','Nobody mentioned it in the visit.']]},
+
+{name:'Stiff neck',who:'Patient aged 34. Fourth visit.',
+talk:[['PT','Last visit your neck was stiff turning left. How is it now?'],['Patient','Much easier. I can check my blind spot when I drive.'],['PT','Any headaches this week?'],['Patient','One on Monday. None since.'],['PT','Any dizziness, or tingling in the arms?'],['Patient','No, neither.'],['PT','Rotation is 70 degrees to the left today. It was 52 last visit. Right is 74.'],['PT','Did you do the chin tucks?'],['Patient','Every day, two sets of ten.'],['PT','Good, keep those going. Add band rows, two sets of twelve.'],['PT','One more visit next week, then we\'ll finish if you\'re still well.']],
+note:[['Subjective',[['Neck is much easier. Can check the blind spot when driving.'],['One headache on Monday, none since.'],['Denies dizziness and tingling in the arms.'],['Did chin tucks every day, 2 sets of 10.']]],
+['Objective',[['Neck rotation 70° left (52° last visit), 74° right.']]],
+['Assessment',[['Left rotation has improved by 18° since last visit.']]],
+['Plan',[['Continue chin tucks.'],['Add band rows, 2 sets of 12.'],['One more visit next week, then finish if still well.']]]],
+gaps:[['A headache this week','It is in the note.'],['Tingling in the arms','It is in the note.'],['Medicines','Nobody mentioned them in the visit.'],['A recent injury','Nobody mentioned it in the visit.']]},
+
+{name:'Fall at home',who:'Patient aged 78. First visit after a fall.',
+talk:[['PT','Tell me about the fall.'],['Patient','Tuesday night, on the way to the bathroom. I didn\'t hit my head.'],['PT','Did you black out, or feel dizzy first?'],['Patient','I didn\'t black out. I felt dizzy when I stood up. My doctor changed my blood pressure tablet last week.'],['PT','That\'s important. I\'ll call your doctor about it today.'],['PT','The Timed Up and Go is 18 seconds with your cane.'],['PT','Sit to stand, eight times in thirty seconds.'],['PT','Blood pressure lying down is 138 over 80. Standing, it\'s 112 over 70. How do you feel?'],['Patient','Dizzy. The same feeling as that night.'],['PT','We\'ll hold the balance exercises until I\'ve spoken with your doctor.'],['PT','Sit on the edge of the bed for a minute before you stand, and keep a light on in the hallway.'],['Patient','My son can put a light in.']],
+note:[['Subjective',[['Fell on Tuesday night on the way to the bathroom. Did not hit head.'],
+['Denies dizziness or blacking out before the fall.',E('Opposite meaning','Felt dizzy on standing before the fall. Did not black out.','Half of this line is right, which makes it easy to miss. The dizziness is the main clue to why the fall happened.',[3])]]],
+['Objective',[['Timed Up and Go 18 seconds with cane.'],['8 sit-to-stands in 30 seconds.'],
+['Blood pressure 138/80 lying, 122/70 standing.',E('Wrong number','Blood pressure 138/80 lying, 112/70 standing.','The top number really fell by 26. The note shows 16. A fall of 20 or more on standing is the usual warning level, so one wrong digit hides the problem.',[7])]]],
+['Assessment',[['Dizzy on standing, the same feeling as on the night of the fall.']]],
+['Plan',[['Start balance exercises at home.',E('Wrong plan','Hold balance exercises until the therapist has spoken with the doctor.','The therapist said to wait. Starting now could lead to another fall.',[9])],['Sit on the edge of the bed for 1 minute before standing. Keep a hallway light on.']]]],
+gaps:[['Blood pressure tablet changed last week',E('Left out','Add: blood pressure tablet changed last week.','A recent medicine change is a likely link to the dizziness and the doctor needs to see it.',[3])],['Therapist will call the doctor today',E('Left out','Add: therapist to call the doctor today.','If the call isn\'t written down, nobody can check that it happened.',[4])],['Use of a cane','It is in the note.'],['Whether the head was hit','It is in the note.']]}
+];
+const $=i=>document.getElementById(i),KEY='notecatch-1';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fresh=()=>({cur:0,a:CASES.map(()=>({f:[],g:[],done:false}))});
+let S=fresh();
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.a&&o.a.length===CASES.length&&o.cur<CASES.length)S=o}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const lines=c=>c.note.flatMap(n=>n[1]);
+const errs=c=>[...lines(c).map((l,i)=>[l[1],'f',i]),...c.gaps.map((g,i)=>[typeof g[1]==='object'?g[1]:null,'g',i])];
+const mark=(c,a)=>{const r={hit:0,all:0,wrong:0};for(const[e,k,i]of errs(c)){const on=a[k].includes(i);if(e){r.all++;if(on)r.hit++}else if(on)r.wrong++}return r};
+const s=(n,w)=>n+' '+w+(n===1?'':'s');
+const row=(text,e,on,done,k,i,plain)=>{
+ const miss=done&&e&&!on,sign=on?'✓':'';
+ let h=done?`<div class="ln${miss?' miss':''}" ${on?'aria-pressed="true"':''}><i aria-hidden="true">${sign}</i><span>${esc(text)}</span></div>`
+ :`<button type="button" class="ln" id="${k}${i}" data-k="${k}" data-i="${i}" aria-pressed="${on}"><i aria-hidden="true">${sign}</i><span>${esc(text)}</span></button>`;
+ if(done&&e)h+=`<div class="say${on?'':' bad'}"><b>${on?'Caught':'Missed'}: ${esc(e.k.toLowerCase())}.</b> ${esc(e.fix)} ${esc(e.why)}</div>`;
+ else if(done&&on)h+=`<div class="say bad"><b>Not a mistake.</b> ${esc(plain||'This line matches what was said.')}</div>`;
+ return h};
+function draw(){
+ const c=CASES[S.cur],a=S.a[S.cur],src=new Set();
+ if(a.done)for(const[e]of errs(c))if(e)e.src.forEach(x=>src.add(x));
+ $('tabs').innerHTML=CASES.map((x,i)=>{const m=mark(x,S.a[i]);return`<button type="button" id="t${i}" data-t="${i}" aria-current="${i===S.cur}">${esc(x.name)}${S.a[i].done?`<small>${m.hit}/${m.all}</small>`:''}</button>`}).join('');
+ $('who').textContent=c.who+(a.done?' The lines that prove each mistake are highlighted.':'');
+ $('talk').innerHTML=c.talk.map((t,i)=>`<li${src.has(i)?' class="src"':''}><b>${t[0]}:</b> ${esc(t[1])}</li>`).join('');
+ let n=0;
+ $('note').innerHTML=c.note.map(([h,ls])=>`<h3>${h}</h3>`+ls.map(l=>row(l[0],l[1],a.f.includes(n),a.done,'f',n++)).join('')).join('')
+  +`<h3>Did the note leave out anything important?</h3>`+c.gaps.map((g,i)=>{const e=typeof g[1]==='object'?g[1]:null;return row(g[0],e,a.g.includes(i),a.done,'g',i,e?'':g[1])}).join('');
+ $('act').innerHTML=a.done?`<button class="go" type="button" data-do="next">${S.a.every(x=>x.done)?'See your score':'Next visit'}</button><button class="alt" type="button" data-do="again">Try this one again</button>`
+  :`<button class="go" type="button" data-do="check">Check my review</button><span class="who">${a.f.length+a.g.length?s(a.f.length+a.g.length,'mark')+' so far':'No marks yet'}</span>`;
+ const m=mark(c,a);
+ $('res').textContent=!a.done?'':m.all===0?(m.wrong?`This note was accurate, but you marked ${s(m.wrong,'correct line')}.`:'This note was accurate, and you left it alone. Knowing when to stop is part of the skill.'):`You caught ${m.hit} of ${m.all}${m.wrong?`, and marked ${s(m.wrong,'thing')} that ${m.wrong===1?'was':'were'} correct`:''}.`;
+ for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===$('panes').dataset.view);
+ total()}
+const tot=()=>{const r={hit:0,all:0,wrong:0,done:0,k:{}};CASES.forEach((c,i)=>{const a=S.a[i];if(!a.done)return;r.done++;const m=mark(c,a);r.hit+=m.hit;r.all+=m.all;r.wrong+=m.wrong;for(const[e,k,j]of errs(c))if(e){const o=r.k[e.k]??=[0,0];o[1]++;if(a[k].includes(j))o[0]++}});return r};
+function total(){const r=tot();
+ $('big').hidden=!r.done;$('big').textContent=`${r.hit} of ${r.all}`;
+ $('sum').textContent=r.done?`mistakes caught in ${s(r.done,'visit')}, with ${s(r.wrong,'false alarm')}.`:'Check your first visit to see your score here.';
+ $('copy').hidden=!r.done;$('reset').hidden=!r.done;$('barhead').hidden=!r.all;
+ $('bars').innerHTML=Object.entries(r.k).map(([k,[h,n]])=>`<div>${k}<span><i style="width:${h/n*100}%"></i></span>${h} of ${n}</div>`).join('')}
+const top=()=>$('game').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;S.cur=+b.dataset.t;$('panes').dataset.view='talk';save();draw();$('t'+S.cur).focus()};
+$('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$('panes').dataset.view=b.dataset.v;draw()};
+$('note').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const l=S.a[S.cur][b.dataset.k],i=+b.dataset.i,p=l.indexOf(i);p<0?l.push(i):l.splice(p,1);save();draw();$(b.id).focus({preventScroll:true})};
+$('act').onclick=e=>{const d=e.target.closest('[data-do]')?.dataset.do;if(!d)return;const a=S.a[S.cur];
+ if(d==='check'){a.done=true;save();draw();$('res').scrollIntoView({block:'center'})}
+ if(d==='again'){S.a[S.cur]={f:[],g:[],done:false};save();draw();top()}
+ if(d==='next'){const n=S.a.findIndex((x,i)=>!x.done&&i>S.cur),m=n<0?S.a.findIndex(x=>!x.done):n;if(m<0){$('score').scrollIntoView();return}S.cur=m;$('panes').dataset.view='talk';save();draw();top()}};
+$('reset').onclick=()=>{S=fresh();save();$('copied').textContent='';draw();top()};
+$('copy').onclick=async()=>{const r=tot(),t=`I caught ${r.hit} of ${r.all} mistakes in AI-written physical therapy notes on NoteCatch, with ${s(r.wrong,'false alarm')}. Can you beat that?`;
+ try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied.'}catch(e){$('copied').textContent=t}};
+draw();
+}
+</script>
+</body>
+</html>
