@@ -1,6 +1,6 @@
 # NoteCatch
 
-Can you catch what the AI got wrong?
+Can you catch what the AI got wrong? Try it: https://notecatch.vercel.app
 
 NoteCatch is a free practice page for checking AI-written clinical notes. You read a short physical therapy visit, compare it with an AI draft note, highlight the lines that are wrong and tick anything important that was left out. Then you see what you caught, what you missed and why it matters.
 
